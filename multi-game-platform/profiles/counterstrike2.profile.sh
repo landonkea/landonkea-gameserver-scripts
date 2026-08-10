@@ -23,7 +23,7 @@
 #     independent of anything server-side.
 ###############################################################################
 
-# PROFILE_GAME_ID: a short, unique identifier for this game — used internally by
+# PROFILE_GAME_ID: a short, unique identifier for this game, used internally by
 # the platform to name folders, log entries, and systemd services.
 PROFILE_GAME_ID="counterstrike2"
 
@@ -32,37 +32,37 @@ PROFILE_GAME_ID="counterstrike2"
 PROFILE_DISPLAY_NAME="Counter-Strike 2"
 
 # PROFILE_STEAM_APPID: the numeric ID Steam uses to identify CS2's dedicated
-# server download — 730 is the same ID that CS:GO's server historically used,
+# server download, 730 is the same ID that CS:GO's server historically used,
 # now serving CS2 after the transition.
 PROFILE_STEAM_APPID="730"
 
 # PROFILE_STEAM_PLATFORM: tells SteamCMD to download the Linux-native build.
 PROFILE_STEAM_PLATFORM="linux"
 
-# PROFILE_REQUIRES_WINE: set to 0 (false) — CS2 has a native Linux server,
+# PROFILE_REQUIRES_WINE: set to 0 (false), CS2 has a native Linux server,
 # so no Windows compatibility layer is needed.
 PROFILE_REQUIRES_WINE=0
 
-# PROFILE_REQUIRES_JAVA: set to 0 (false) — CS2 is built on Source 2 (C++),
+# PROFILE_REQUIRES_JAVA: set to 0 (false), CS2 is built on Source 2 (C++),
 # not Java. No Java runtime needed.
 PROFILE_REQUIRES_JAVA=0
 
-# PROFILE_PORT_COUNT: CS2 uses just 1 port — game traffic and RCON share the
+# PROFILE_PORT_COUNT: CS2 uses just 1 port, game traffic and RCON share the
 # same port number but use different protocols (UDP vs TCP).
 PROFILE_PORT_COUNT=1
 
 # PROFILE_RECOMMENDED_RAM_MB: an optional, best-effort recommendation (Source 2
-# is somewhat heavier than Source 1). Advisory only — warns if the host has
+# is somewhat heavier than Source 1). Advisory only, warns if the host has
 # less, never blocks. 2048 MB = 2 GB.
 PROFILE_RECOMMENDED_RAM_MB=2048
 
 # profile_port_specs: tells the platform which network ports this game uses.
-# CS2 follows the same Source-engine convention as Team Fortress 2 and Garry's Mod —
+# CS2 follows the same Source-engine convention as Team Fortress 2 and Garry's Mod,
 # RCON shares the game's own port number rather than using a separate one.
 profile_port_specs() {
-    # "0:udp:game" — the main game port where players connect (UDP protocol).
+    # "0:udp:game", the main game port where players connect (UDP protocol).
     echo "0:udp:game"
-    # "0:tcp:rcon" — the same port number but TCP protocol, used for remote
+    # "0:tcp:rcon", the same port number but TCP protocol, used for remote
     # admin commands (RCON). TCP guarantees delivery; UDP doesn't (and that's
     # fine for gameplay where speed matters more).
     echo "0:tcp:rcon"
@@ -72,7 +72,7 @@ profile_port_specs() {
 profile_find_binary() {
     # Store the search directory argument in a local variable.
     local search_dir="$1"
-    # Search for "cs2" — the Source 2 dedicated server binary on Linux.
+    # Search for "cs2", the Source 2 dedicated server binary on Linux.
     # "-maxdepth 3" searches up to 3 folder levels deep (deeper than other
     # profiles because CS2's binary may be nested inside game folders).
     # "-iname" is case-insensitive. "-type f" means only match regular files
@@ -87,7 +87,7 @@ profile_gather_prompts() {
     prompt_and_validate "Server name (hostname)" "My CS2 Server" validate_generic_safe_string CS2_HOSTNAME 0
     # Ask which map to load. "de_dust2" is one of CS2's most iconic maps.
     prompt_and_validate "Map" "de_dust2" validate_generic_safe_string CS2_MAP 0
-    # Ask for the maximum number of players — validated by validate_cs2_max_players.
+    # Ask for the maximum number of players, validated by validate_cs2_max_players.
     prompt_and_validate "Max players (2-64)" "10" validate_cs2_max_players CS2_MAX_PLAYERS 0
 
     # Three-way password logic (same pattern across all profiles):
@@ -112,7 +112,7 @@ profile_gather_prompts() {
         # Print the password so the admin can save it somewhere safe.
         echo -e "${C_BOLD}    Generated RCON password: ${CS2_RCON_PASSWORD}${C_RESET}"
     else
-        # Fresh install — ask for RCON password. "1" means hidden input.
+        # Fresh install, ask for RCON password. "1" means hidden input.
         prompt_and_validate "RCON password" "" validate_generic_password CS2_RCON_PASSWORD 1
     fi
 
@@ -133,7 +133,7 @@ validate_cs2_max_players() {
 # profile_build_launch_args: builds the list of command-line arguments for
 # starting the CS2 server binary.
 profile_build_launch_args() {
-    # LAUNCH_ARGS is a Bash array — each line adds one argument for the server.
+    # LAUNCH_ARGS is a Bash array, each line adds one argument for the server.
     LAUNCH_ARGS=(
         # "-dedicated" tells CS2 to run as a dedicated server (headless, no GUI).
         -dedicated
@@ -159,7 +159,7 @@ profile_build_launch_args() {
 
 # cs2_rcon: sends remote admin commands (RCON) to the running CS2 server.
 # Uses Python to implement the Source RCON network protocol. This is the same
-# implementation as Team Fortress 2 and Garry's Mod — Source 2 kept the same
+# implementation as Team Fortress 2 and Garry's Mod, Source 2 kept the same
 # RCON protocol as Source 1.
 cs2_rcon() {
     # Store the command to send in a local variable.
@@ -204,9 +204,9 @@ try:
     send_packet(sock, 1, 3, password)
     # Read the server's response to see if auth succeeded.
     auth_id, _, _ = read_packet(sock)
-    # If auth_id is -1, the password was wrong — exit with error code 1.
+    # If auth_id is -1, the password was wrong, exit with error code 1.
     if auth_id == -1: sys.exit(1)
-    # Auth succeeded — send the actual command (type 2).
+    # Auth succeeded, send the actual command (type 2).
     send_packet(sock, 2, 2, command)
     # Read and print the server's response.
     _, _, body = read_packet(sock)

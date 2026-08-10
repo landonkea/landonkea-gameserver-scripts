@@ -1,4 +1,4 @@
-# landonkea-gameserver-scripts — Design & Workflow
+# landonkea-gameserver-scripts - Design & Workflow
 
 ## High-Level Overview
 

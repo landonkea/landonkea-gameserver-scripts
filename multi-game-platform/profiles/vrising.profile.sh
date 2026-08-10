@@ -19,7 +19,7 @@
 #     adjust) before trusting it for real use.
 ###############################################################################
 
-# PROFILE_GAME_ID: a short, unique identifier for this game — used internally by
+# PROFILE_GAME_ID: a short, unique identifier for this game, used internally by
 # the platform to name folders, log entries, and systemd services.
 PROFILE_GAME_ID="vrising"
 
@@ -28,36 +28,36 @@ PROFILE_GAME_ID="vrising"
 PROFILE_DISPLAY_NAME="V Rising"
 
 # PROFILE_STEAM_APPID: the numeric ID Steam uses to identify V Rising's
-# dedicated server download — 1829350 is the dedicated server tool.
+# dedicated server download, 1829350 is the dedicated server tool.
 PROFILE_STEAM_APPID="1829350"
 
 # PROFILE_STEAM_PLATFORM: set to "windows" because V Rising's dedicated server
-# is believed to be Windows-only — the Linux build's existence is uncertain.
+# is believed to be Windows-only, the Linux build's existence is uncertain.
 PROFILE_STEAM_PLATFORM="windows"
 
 # PROFILE_REQUIRES_WINE: set to 1 (true) because V Rising's server is believed
-# to be Windows-only — Wine is needed to run the .exe on Linux. Wine translates
+# to be Windows-only, Wine is needed to run the .exe on Linux. Wine translates
 # Windows system calls into Linux equivalents at runtime.
 PROFILE_REQUIRES_WINE=1
 
-# PROFILE_REQUIRES_JAVA: set to 0 (false) — V Rising is a C# game (Unity engine),
+# PROFILE_REQUIRES_JAVA: set to 0 (false), V Rising is a C# game (Unity engine),
 # not Java. No Java runtime needed.
 PROFILE_REQUIRES_JAVA=0
 
-# PROFILE_PORT_COUNT: V Rising needs 2 network ports — one for game traffic
+# PROFILE_PORT_COUNT: V Rising needs 2 network ports, one for game traffic
 # and one for server query (used by server browsers to show server info).
 PROFILE_PORT_COUNT=2
 
 # PROFILE_RECOMMENDED_RAM_MB: an optional, best-effort recommendation (moderate
-# for its player cap). Advisory only — warns if the host has less, never blocks.
+# for its player cap). Advisory only, warns if the host has less, never blocks.
 # 4096 MB = 4 GB.
 PROFILE_RECOMMENDED_RAM_MB=4096
 
 # profile_port_specs: tells the platform which network ports this game uses.
 profile_port_specs() {
-    # "0:udp:game" — the main game port where players connect (offset 0 from base).
+    # "0:udp:game", the main game port where players connect (offset 0 from base).
     echo "0:udp:game"
-    # "1:udp:query" — one port above the base, used by server browsers to query
+    # "1:udp:query", one port above the base, used by server browsers to query
     # the server for its name, player count, map, etc.
     echo "1:udp:query"
 }
@@ -66,7 +66,7 @@ profile_port_specs() {
 profile_find_binary() {
     # Store the search directory argument in a local variable.
     local search_dir="$1"
-    # Search for "VRisingServer.exe" — note the .exe extension because this is
+    # Search for "VRisingServer.exe", note the .exe extension because this is
     # a Windows binary (will be run through Wine on Linux).
     # "-iname" is case-insensitive. Errors hidden. First match returned.
     find "$search_dir" -iname 'VRisingServer.exe' 2>/dev/null | head -n1
@@ -77,7 +77,7 @@ profile_gather_prompts() {
     # Ask for the server name shown in the server browser.
     # Default: "My V Rising Server". Stored in VR_SERVER_NAME.
     prompt_and_validate "Server name" "My V Rising Server" validate_generic_safe_string VR_SERVER_NAME 0
-    # Ask for the maximum number of players — validated by validate_vr_max_players.
+    # Ask for the maximum number of players, validated by validate_vr_max_players.
     prompt_and_validate "Max players" "10" validate_vr_max_players VR_MAX_PLAYERS 0
 
     # Three-way password logic (same pattern across all profiles):
@@ -91,7 +91,7 @@ profile_gather_prompts() {
         VR_PASSWORD=""
         log_warn "Non-interactive mode: leaving the join password blank (open server)."
     else
-        # Fresh install — ask for a password from scratch.
+        # Fresh install, ask for a password from scratch.
         prompt_and_validate "Server password (blank = no password)" "" validate_generic_safe_string VR_PASSWORD 0
     fi
 
@@ -152,7 +152,7 @@ profile_build_launch_args() {
   "ListOnSteam": false
 }
 CFG
-    # "$(( SERVER_PORT + 1 ))" is Bash arithmetic — adds 1 to the base port for the query port.
+    # "$(( SERVER_PORT + 1 ))" is Bash arithmetic, adds 1 to the base port for the query port.
 
     # Symlink V Rising's default save-data folder into our managed data directory.
     # This avoids having to set a Windows-style path through Wine.
@@ -167,7 +167,7 @@ CFG
     fi
 
     # LAUNCH_ARGS: the argument passed to the V Rising server binary at startup.
-    # "-persistentDataPath" tells the server where to store save data — we point
+    # "-persistentDataPath" tells the server where to store save data, we point
     # it at the symlinked save-data folder.
     LAUNCH_ARGS=(-persistentDataPath "$(dirname "$binary")/save-data")
 }

@@ -20,7 +20,7 @@
 #     server's own log (via logs-instance.sh) should show a clear error.
 ###############################################################################
 
-# PROFILE_GAME_ID: a short, unique identifier for this game — used internally by
+# PROFILE_GAME_ID: a short, unique identifier for this game, used internally by
 # the platform to name folders, log entries, and systemd services.
 PROFILE_GAME_ID="spaceengineers"
 
@@ -29,19 +29,19 @@ PROFILE_GAME_ID="spaceengineers"
 PROFILE_DISPLAY_NAME="Space Engineers"
 
 # PROFILE_STEAM_APPID: the numeric ID Steam uses to identify this game's
-# dedicated server download — 298740 is Space Engineers' dedicated server tool.
+# dedicated server download, 298740 is Space Engineers' dedicated server tool.
 PROFILE_STEAM_APPID="298740"
 
-# PROFILE_STEAM_PLATFORM: tells SteamCMD which OS files to download — "windows"
+# PROFILE_STEAM_PLATFORM: tells SteamCMD which OS files to download, "windows"
 # means this game only has a Windows server binary, so Wine is needed on Linux.
 PROFILE_STEAM_PLATFORM="windows"
 
 # PROFILE_REQUIRES_WINE: set to 1 (true) because Space Engineers has NO native
-# Linux server — Wine is required to run the Windows .exe on Linux.
+# Linux server, Wine is required to run the Windows .exe on Linux.
 # Wine translates Windows system calls into Linux equivalents at runtime.
 PROFILE_REQUIRES_WINE=1
 
-# PROFILE_REQUIRES_JAVA: set to 0 (false) — Space Engineers is a C++ game,
+# PROFILE_REQUIRES_JAVA: set to 0 (false), Space Engineers is a C++ game,
 # not a Java game. No Java runtime is needed.
 PROFILE_REQUIRES_JAVA=0
 
@@ -50,14 +50,14 @@ PROFILE_REQUIRES_JAVA=0
 PROFILE_PORT_COUNT=1
 
 # PROFILE_RECOMMENDED_RAM_MB: an optional, best-effort recommendation
-# (voxel/physics simulation is memory-intensive). This is advisory only — the
+# (voxel/physics simulation is memory-intensive). This is advisory only, the
 # platform warns if the host has less but never blocks the install.
 # 8192 MB = 8 GB recommended.
 PROFILE_RECOMMENDED_RAM_MB=8192
 
 # profile_port_specs: tells the platform which network ports this game uses.
 profile_port_specs() {
-    # "0:udp:game" means offset 0 from the base port, UDP protocol — the main
+    # "0:udp:game" means offset 0 from the base port, UDP protocol, the main
     # game port where players connect and gameplay data flows.
     echo "0:udp:game"
 }
@@ -66,7 +66,7 @@ profile_port_specs() {
 profile_find_binary() {
     # Store the first argument (the directory to search) in a local variable.
     local search_dir="$1"
-    # Search for "SpaceEngineersDedicated.exe" — note the .exe extension because
+    # Search for "SpaceEngineersDedicated.exe", note the .exe extension because
     # this is a Windows binary (it will be run through Wine on Linux).
     # "-iname" means case-insensitive search. "2>/dev/null" hides errors.
     # "| head -n1" takes only the first match found.
@@ -75,7 +75,7 @@ profile_find_binary() {
 
 # profile_gather_prompts: asks the user questions about their server configuration.
 profile_gather_prompts() {
-    # Ask for the world name — this is what Space Engineers calls a save file.
+    # Ask for the world name, this is what Space Engineers calls a save file.
     # Default: "MySpaceEngineersWorld". Stored in SE_WORLD_NAME.
     prompt_and_validate "World name" "MySpaceEngineersWorld" validate_generic_safe_string SE_WORLD_NAME 0
     # Ask for the maximum number of players (1-16 for Space Engineers).
@@ -130,7 +130,7 @@ profile_build_launch_args() {
     local cfg="$(dirname "$binary")/SpaceEngineers-Dedicated.cfg"
 
     # "cat > "$cfg" << CFG" writes everything between CFG and CFG into the config file.
-    # This is called a "heredoc" — it's a way to write multi-line text to a file.
+    # This is called a "heredoc", it's a way to write multi-line text to a file.
     # The ${VAR} references are replaced with actual values when the file is written.
     cat > "$cfg" << CFG
 <?xml version="1.0"?>

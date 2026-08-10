@@ -21,7 +21,7 @@
 #     (via logs-instance.sh) will show a clear parse error.
 ###############################################################################
 
-# PROFILE_GAME_ID: a short, unique identifier for this game — used internally by
+# PROFILE_GAME_ID: a short, unique identifier for this game, used internally by
 # the platform to name folders, log entries, and systemd services.
 PROFILE_GAME_ID="factorio"
 
@@ -30,19 +30,19 @@ PROFILE_GAME_ID="factorio"
 PROFILE_DISPLAY_NAME="Factorio"
 
 # PROFILE_STEAM_APPID: deliberately empty because Factorio's headless server
-# is NOT downloaded through Steam — it's fetched directly from factorio.com.
+# is NOT downloaded through Steam, it's fetched directly from factorio.com.
 # An empty string tells the platform to use profile_custom_download() instead.
 PROFILE_STEAM_APPID=""
 
 # PROFILE_STEAM_PLATFORM: even though we don't use SteamCMD, this tells the
-# platform that the game targets Linux — "linux" means a native Linux binary.
+# platform that the game targets Linux, "linux" means a native Linux binary.
 PROFILE_STEAM_PLATFORM="linux"
 
-# PROFILE_REQUIRES_WINE: set to 0 (false) — Factorio has a native Linux binary,
+# PROFILE_REQUIRES_WINE: set to 0 (false), Factorio has a native Linux binary,
 # so no Windows compatibility layer is needed.
 PROFILE_REQUIRES_WINE=0
 
-# PROFILE_REQUIRES_JAVA: set to 0 (false) — Factorio is written in C++, not Java.
+# PROFILE_REQUIRES_JAVA: set to 0 (false), Factorio is written in C++, not Java.
 # No Java runtime needed.
 PROFILE_REQUIRES_JAVA=0
 
@@ -50,20 +50,20 @@ PROFILE_REQUIRES_JAVA=0
 PROFILE_PORT_COUNT=1
 
 # PROFILE_RECOMMENDED_RAM_MB: an optional, best-effort recommendation (Factorio's
-# engine is efficient even at scale). Advisory only — warns if the host has less,
+# engine is efficient even at scale). Advisory only, warns if the host has less,
 # never blocks. 1024 MB = 1 GB.
 PROFILE_RECOMMENDED_RAM_MB=1024
 
 # FACTORIO_DOWNLOAD_URL: the direct download link for Factorio's current stable
 # headless Linux server. This URL always points to whatever version Factorio
-# considers "stable" — it doesn't need manual updating.
+# considers "stable", it doesn't need manual updating.
 readonly FACTORIO_DOWNLOAD_URL="https://factorio.com/get-download/stable/headless/linux64"
-# "readonly" means this variable cannot be changed later in the script — it's a
+# "readonly" means this variable cannot be changed later in the script, it's a
 # safety measure to prevent accidental modification of the download URL.
 
 # profile_port_specs: tells the platform which network ports this game uses.
 profile_port_specs() {
-    # "0:udp:game" — the single game port where players connect (UDP protocol).
+    # "0:udp:game", the single game port where players connect (UDP protocol).
     echo "0:udp:game"
 }
 
@@ -71,7 +71,7 @@ profile_port_specs() {
 # Unlike other profiles that search for the binary, Factorio has a known
 # fixed path inside its extracted directory structure.
 profile_find_binary() {
-    # "echo" simply prints the expected path — no search needed because Factorio's
+    # "echo" simply prints the expected path, no search needed because Factorio's
     # folder structure is always the same after extraction: factorio/bin/x64/factorio.
     echo "$1/factorio/bin/x64/factorio"
     # $1 is the search directory passed in, and we append the known relative path.
@@ -91,7 +91,7 @@ profile_custom_download() {
     # "-o ${BASE_TMP_DIR}/factorio.tar.xz" = save the download to a temp file.
     curl_with_retry -fsSL --max-time 300 "$FACTORIO_DOWNLOAD_URL" -o "${BASE_TMP_DIR}/factorio.tar.xz" \
         || { log_err "[factorio] Download failed."; return 1; }
-    # "||" means "if the previous command failed, then..." — if the download failed,
+    # "||" means "if the previous command failed, then...", if the download failed,
     # log an error message and return 1 (failure) to stop the function early.
     # "tar" unpacks a compressed archive file (like a zip file, but a
     # different, common Linux format). The letters mean: x = extract,
@@ -102,20 +102,20 @@ profile_custom_download() {
     # "-C $golden_dir" tells tar to extract files into the target directory.
     # If extraction fails, clean up the downloaded archive and return failure.
     rm -f "${BASE_TMP_DIR}/factorio.tar.xz"
-    # "-x" checks if a file exists and is executable — verify the binary is there.
+    # "-x" checks if a file exists and is executable, verify the binary is there.
     [[ -x "${golden_dir}/factorio/bin/x64/factorio" ]] || { log_err "[factorio] Expected binary not found after extraction."; return 1; }
     log_ok "[factorio] Headless server downloaded and extracted."
 }
 
 # profile_gather_prompts: asks the user questions about their server configuration.
 profile_gather_prompts() {
-    # Ask for the save/world name — this is the filename of the save game.
+    # Ask for the save/world name, this is the filename of the save game.
     # Default: "world". Stored in FAC_SAVE_NAME.
     prompt_and_validate "Save/instance name" "world" validate_generic_safe_string FAC_SAVE_NAME 0
     # Ask for the server name visible in the server browser (if the server is public).
     # Default: "My Factorio Server". Stored in FAC_SERVER_NAME.
     prompt_and_validate "Server name (visible in server browser, if public)" "My Factorio Server" validate_generic_safe_string FAC_SERVER_NAME 0
-    # Ask for the maximum number of players — 0 means unlimited (up to 255).
+    # Ask for the maximum number of players, 0 means unlimited (up to 255).
     prompt_and_validate "Max players (0 = unlimited)" "0" validate_fac_max_players FAC_MAX_PLAYERS 0
 
     # Three-way password logic (same pattern across all profiles):
@@ -152,7 +152,7 @@ profile_build_launch_args() {
     mkdir -p "$INSTANCE_DATA_DIR"
     # Build the full path to the settings file inside the data directory.
     local settings_path="${INSTANCE_DATA_DIR}/server-settings.json"
-    # Build the full path to the save file — the filename is the user-chosen name + .zip.
+    # Build the full path to the save file, the filename is the user-chosen name + .zip.
     local save_path="${INSTANCE_DATA_DIR}/${FAC_SAVE_NAME}.zip"
 
     # Write Factorio's server settings file using a heredoc (JSON format).
@@ -178,7 +178,7 @@ profile_build_launch_args() {
 }
 CFG
 
-    # "-f" checks if a file exists — only create a new map if there's no save yet.
+    # "-f" checks if a file exists, only create a new map if there's no save yet.
     if [[ ! -f "$save_path" ]]; then
         log_info "[$INSTANCE_NAME] No existing save found; creating a new map '${FAC_SAVE_NAME}'..."
         # "$binary --create" tells Factorio to generate a new map and save it.

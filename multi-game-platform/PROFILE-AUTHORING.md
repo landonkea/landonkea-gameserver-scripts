@@ -1,6 +1,6 @@
 # Adding a New Game Profile
 
-Adding a game to this platform means writing **one file** — nothing in
+Adding a game to this platform means writing **one file**, nothing in
 `install-game-server.sh` itself ever needs to change. Drop your file in
 `profiles/<game_id>.profile.sh`, and it's automatically picked up the next
 time the installer runs (or copy it straight into
@@ -22,15 +22,15 @@ PROFILE_PORT_COUNT=1              # how many consecutive ports this instance nee
 ```
 
 **Finding the Steam App ID and platform**: search `<game name> dedicated
-server steamcmd app id` — [SteamDB](https://steamdb.info) is the most
+server steamcmd app id`, [SteamDB](https://steamdb.info) is the most
 reliable source. If the game has no Linux depot, set
-`PROFILE_STEAM_PLATFORM="windows"` and `PROFILE_REQUIRES_WINE=1` — the
+`PROFILE_STEAM_PLATFORM="windows"` and `PROFILE_REQUIRES_WINE=1`, the
 framework installs Wine and wraps the launch automatically; you never
 write Wine-handling code yourself.
 
 **If the game isn't on Steam at all** (Minecraft, Factorio's direct
 download): leave `PROFILE_STEAM_APPID=""` and implement
-`profile_custom_download(golden_dir)` instead — download the server files
+`profile_custom_download(golden_dir)` instead, download the server files
 into `golden_dir` yourself (see `minecraft.profile.sh`, which uses
 Mojang's public version-manifest API). The core calls this instead of
 SteamCMD, for both the initial install and later updates.
@@ -38,7 +38,7 @@ SteamCMD, for both the initial install and later updates.
 **If the game needs a JVM instead of a native binary** (again, Minecraft):
 set `PROFILE_REQUIRES_JAVA=1`. The framework installs a JVM automatically
 (only the first time it's actually needed) and launches via
-`java -jar <binary>` instead of executing the binary directly — you don't
+`java -jar <binary>` instead of executing the binary directly, you don't
 need to handle this yourself, just make `profile_find_binary` return the
 path to the `.jar`.
 
@@ -58,7 +58,7 @@ profile_port_specs() {
 
 ### `profile_find_binary(search_dir)`
 Print the full path to the server executable inside `search_dir`. Prefer
-searching over hardcoding a path — Steam depot layouts shift between
+searching over hardcoding a path, Steam depot layouts shift between
 versions:
 
 ```bash
@@ -67,7 +67,7 @@ profile_find_binary() {
 }
 ```
 
-For a Wine-based game, this points at the **Windows** `.exe` — the
+For a Wine-based game, this points at the **Windows** `.exe`, the
 framework runs it through Wine automatically based on
 `PROFILE_REQUIRES_WINE`.
 
@@ -85,7 +85,7 @@ profile_gather_prompts() {
 ```
 
 `PROFILE_EXTRA_CONFIG_VARS` is the array of variable names the generic
-config writer persists into `config.env` — always set this, even if empty.
+config writer persists into `config.env`, always set this, even if empty.
 
 Available generic validators: `validate_generic_safe_string`,
 `validate_generic_password`, `validate_yesno`, `validate_port`. Write your
@@ -93,7 +93,7 @@ own (like `validate_tr_world_size` in the Terraria profile) for anything
 game-specific.
 
 **Non-interactive (`-y`) mode**: check `$ASSUME_DEFAULTS` and either use a
-sensible default or generate a random password — never leave a variable
+sensible default or generate a random password, never leave a variable
 unset, since `-y` must still complete without a terminal. See any bundled
 profile's password-handling block for the pattern.
 
@@ -113,11 +113,11 @@ CFG
 }
 ```
 
-**Important — where save data goes**: the platform's backup/restore
+**Important, where save data goes**: the platform's backup/restore
 mechanism always backs up `INSTANCE_DATA_DIR`. If the game supports a
 "save data goes here" flag (most do), point it there directly. If it
-doesn't — some games nest saves inside their own install directory (see
-Rust's `+server.identity` for a worked example) — symlink the game's
+doesn't, some games nest saves inside their own install directory (see
+Rust's `+server.identity` for a worked example), symlink the game's
 expected internal path to `INSTANCE_DATA_DIR` inside
 `profile_build_launch_args`, idempotently (check `[[ -L ... ]]` first).
 This is the single most important thing to get right in a new profile;
@@ -129,7 +129,7 @@ get it wrong and backups will silently be empty.
 A best-effort recommended minimum, in megabytes. If set, `--add-instance`
 compares it against the host's actual RAM and warns clearly (asking for
 confirmation interactively, or just warning in `-y` mode) if the host has
-less. This is advisory only — it never blocks an install outright. Not
+less. This is advisory only, it never blocks an install outright. Not
 every profile needs to set this; skip it if you're not confident in a
 specific number for your game.
 
@@ -149,7 +149,7 @@ pipe, and schedule your startup commands to be written to it once the
 server's had time to initialize.
 
 ### `profile_post_start_notes()`
-Extra lines appended to the completion summary — use this for anything a
+Extra lines appended to the completion summary, use this for anything a
 first-time admin of this specific game should know (Terraria's TCP-not-UDP
 note, Enshrouded's Wine-overhead note, etc.).
 
@@ -157,7 +157,7 @@ note, Enshrouded's Wine-overhead note, etc.).
 Used by the on-demand idle monitor. If your game supports querying current
 player count (RCON, a query protocol, a status file), implement this to
 echo a plain number. Without it, idle detection falls back to a
-`conntrack`-based "any recent traffic" heuristic, which is approximate —
+`conntrack`-based "any recent traffic" heuristic, which is approximate,
 implementing this precisely is worth doing if the game makes it possible.
 
 ```bash
@@ -181,7 +181,7 @@ own save-on-exit behavior, which is not guaranteed for every game.
 
 Any instance can be configured (during `--add-instance`) to sleep until a
 player connects, and auto-save + auto-stop after 5 idle minutes. This is a
-generic, game-agnostic core feature — profiles don't need to do anything
+generic, game-agnostic core feature, profiles don't need to do anything
 to support the *sleep/wake* mechanism itself (it works via a `socat`
 listener sitting on the instance's primary port); the two hooks above are
 just how a profile can make the *idle detection* precise instead of
@@ -191,16 +191,16 @@ heuristic can occasionally misjudge a quiet-but-connected player as idle).
 
 ## Testing a new profile before trusting it
 
-1. `bash -n profiles/mygame.profile.sh` — syntax check.
-2. `./install-game-server.sh --list-games` — confirms the contract
+1. `bash -n profiles/mygame.profile.sh`, syntax check.
+2. `./install-game-server.sh --list-games`, confirms the contract
    (required variables/functions) is satisfied; a missing piece fails
    loudly here with a clear message, not a mysterious crash later.
 3. `./install-game-server.sh --game mygame --add-instance test1` on a
-   real (or disposable VM) host — the only way to confirm the exact
+   real (or disposable VM) host, the only way to confirm the exact
    binary name, config schema, and port numbers are actually correct,
    since these details can't be verified without the real game files.
 4. Check `/srv/gameservers/instances/test1/logs/` and
-   `journalctl -u gameserver@test1 -n 100` if it doesn't come up —
+   `journalctl -u gameserver@test1 -n 100` if it doesn't come up,
    almost always a config-file or launch-argument mismatch, visible
    directly in the game's own error output.
 
@@ -209,5 +209,5 @@ heuristic can occasionally misjudge a quiet-but-connected player as idle).
 Every bundled profile's file header states plainly which facts are
 well-established versus best-effort (exact config file keys are the most
 common thing that drifts between game updates). Do the same in any new
-profile you write — a clear "this part is my best understanding, verify
+profile you write, a clear "this part is my best understanding, verify
 it" comment saves the next person real debugging time.

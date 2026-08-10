@@ -25,7 +25,7 @@
 #     adjust) before trusting it for real use.
 ###############################################################################
 
-# PROFILE_GAME_ID: a short, unique identifier for this game — used internally by
+# PROFILE_GAME_ID: a short, unique identifier for this game, used internally by
 # the platform to name folders, log entries, and systemd services.
 PROFILE_GAME_ID="astroneer"
 
@@ -33,22 +33,22 @@ PROFILE_GAME_ID="astroneer"
 # prompts, and log messages.
 PROFILE_DISPLAY_NAME="Astroneer"
 
-# PROFILE_STEAM_APPID: 728470 is Astroneer's base game App ID — unlike most other
+# PROFILE_STEAM_APPID: 728470 is Astroneer's base game App ID, unlike most other
 # games in this platform, Astroneer uses the SAME App ID for both the game and
 # its dedicated server (the server is downloaded via SteamCMD's "-beta" flag
 # for a server-specific branch).
 PROFILE_STEAM_APPID="728470"
 
 # PROFILE_STEAM_PLATFORM: set to "windows" because Astroneer's dedicated server
-# is Windows-only — no native Linux build exists.
+# is Windows-only, no native Linux build exists.
 PROFILE_STEAM_PLATFORM="windows"
 
 # PROFILE_REQUIRES_WINE: set to 1 (true) because Astroneer has no native Linux
-# server — Wine is needed to run the Windows .exe on Linux. Wine translates
+# server, Wine is needed to run the Windows .exe on Linux. Wine translates
 # Windows system calls into Linux equivalents at runtime.
 PROFILE_REQUIRES_WINE=1
 
-# PROFILE_REQUIRES_JAVA: set to 0 (false) — Astroneer is an Unreal Engine 4 game
+# PROFILE_REQUIRES_JAVA: set to 0 (false), Astroneer is an Unreal Engine 4 game
 # (C++), not Java. No Java runtime needed.
 PROFILE_REQUIRES_JAVA=0
 
@@ -56,13 +56,13 @@ PROFILE_REQUIRES_JAVA=0
 PROFILE_PORT_COUNT=1
 
 # PROFILE_RECOMMENDED_RAM_MB: an optional, best-effort recommendation (moderate
-# for a small-player-count game). Advisory only — warns if the host has less,
+# for a small-player-count game). Advisory only, warns if the host has less,
 # never blocks. 4096 MB = 4 GB.
 PROFILE_RECOMMENDED_RAM_MB=4096
 
 # profile_port_specs: tells the platform which network ports this game uses.
 profile_port_specs() {
-    # "0:udp:game" — the single game port where players connect (UDP protocol).
+    # "0:udp:game", the single game port where players connect (UDP protocol).
     echo "0:udp:game"
 }
 
@@ -70,7 +70,7 @@ profile_port_specs() {
 profile_find_binary() {
     # Store the search directory argument in a local variable.
     local search_dir="$1"
-    # Search for "AstroServer.exe" — note the .exe extension because this is
+    # Search for "AstroServer.exe", note the .exe extension because this is
     # a Windows binary (will be run through Wine on Linux).
     # "-iname" is case-insensitive. Errors hidden. First match returned.
     find "$search_dir" -iname 'AstroServer.exe' 2>/dev/null | head -n1
@@ -81,7 +81,7 @@ profile_gather_prompts() {
     # Ask for the server name shown in the server browser.
     # Default: "My Astroneer Server". Stored in ASTRO_SERVER_NAME.
     prompt_and_validate "Server name" "My Astroneer Server" validate_generic_safe_string ASTRO_SERVER_NAME 0
-    # Ask for the maximum number of players — Astroneer supports 1-8.
+    # Ask for the maximum number of players, Astroneer supports 1-8.
     prompt_and_validate "Max players (1-8)" "8" validate_astro_max_players ASTRO_MAX_PLAYERS 0
 
     # Three-way password logic (same pattern across all profiles):

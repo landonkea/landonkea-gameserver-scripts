@@ -16,38 +16,38 @@
 # closely on first deployment.
 ###############################################################################
 
-# PROFILE_GAME_ID: a short, unique identifier for this game — used internally by
+# PROFILE_GAME_ID: a short, unique identifier for this game, used internally by
 # the platform to name folders, log entries, and systemd services.
 PROFILE_GAME_ID="insurgencysandstorm"
 
 # PROFILE_DISPLAY_NAME: the human-friendly name shown to the user in menus,
-# prompts, and log messages — this is what the player actually recognizes.
+# prompts, and log messages, this is what the player actually recognizes.
 PROFILE_DISPLAY_NAME="Insurgency: Sandstorm"
 
 # PROFILE_STEAM_APPID: the numeric ID Steam uses to identify this game's
-# dedicated server download — SteamCMD needs this number to fetch the right files.
+# dedicated server download, SteamCMD needs this number to fetch the right files.
 # 581330 is the Insurgency: Sandstorm dedicated server tool.
 PROFILE_STEAM_APPID="581330"
 
 # PROFILE_STEAM_PLATFORM: tells SteamCMD which operating system's files to
-# download — "linux" means Linux-native binaries are available.
+# download, "linux" means Linux-native binaries are available.
 PROFILE_STEAM_PLATFORM="linux"
 
 # PROFILE_REQUIRES_WINE: set to 0 (false) because Insurgency: Sandstorm has a
-# native Linux server — no Windows compatibility layer is needed.
+# native Linux server, no Windows compatibility layer is needed.
 PROFILE_REQUIRES_WINE=0
 
 # PROFILE_REQUIRES_JAVA: set to 0 (false) because this game is built on
-# Unreal Engine 4 (C++), not Java — no Java runtime is needed.
+# Unreal Engine 4 (C++), not Java, no Java runtime is needed.
 PROFILE_REQUIRES_JAVA=0
 
 # PROFILE_PORT_COUNT: tells the platform how many network ports this game needs
-# to reserve — Insurgency: Sandstorm uses 2 ports (game traffic + query port).
+# to reserve, Insurgency: Sandstorm uses 2 ports (game traffic + query port).
 PROFILE_PORT_COUNT=2
 
 # PROFILE_RECOMMENDED_RAM_MB: an optional, best-effort recommendation (a
 # moderately heavy Unreal Engine title). This is an advisory floor, not a hard
-# technical limit — the platform warns clearly if the host has less, but never
+# technical limit, the platform warns clearly if the host has less, but never
 # blocks the install outright. 4096 MB = 4 GB recommended.
 PROFILE_RECOMMENDED_RAM_MB=4096
 
@@ -55,10 +55,10 @@ PROFILE_RECOMMENDED_RAM_MB=4096
 # this game uses and what protocol each one talks.
 profile_port_specs() {
     # "0:udp:game" means offset 0 from the base port, using UDP protocol, labeled
-    # "game" — this is the main port players connect to for gameplay.
+    # "game", this is the main port players connect to for gameplay.
     echo "0:udp:game"
     # "1:udp:query" means offset 1 from the base port (base + 1), using UDP
-    # protocol, labeled "query" — this port is used by server browsers to get
+    # protocol, labeled "query", this port is used by server browsers to get
     # status info about the server (player count, map name, etc.).
     echo "1:udp:query"
 }
@@ -70,7 +70,7 @@ profile_find_binary() {
     local search_dir="$1"
     # "find" searches for the server binary.
     # "-ipath '*Insurgency/Binaries/Linux/InsurgencyServer-Linux-Shipping'" looks for
-    # the exact path structure Unreal Engine 4 uses on Linux — this is the dedicated
+    # the exact path structure Unreal Engine 4 uses on Linux, this is the dedicated
     # server binary's known location inside the game's files.
     # "-iname" makes the search case-insensitive. "2>/dev/null" hides errors.
     # "| head -n1" takes only the first match.
@@ -89,11 +89,11 @@ profile_gather_prompts() {
     prompt_and_validate "Map" "Canyon" validate_generic_safe_string INS_MAP 0
     # Ask which scenario/game mode to play. Default: "Skirmish".
     prompt_and_validate "Scenario/game mode" "Skirmish" validate_generic_safe_string INS_SCENARIO 0
-    # Ask for the maximum number of players — validated by validate_ins_max_players.
+    # Ask for the maximum number of players, validated by validate_ins_max_players.
     prompt_and_validate "Max players" "16" validate_ins_max_players INS_MAX_PLAYERS 0
 
     # Check if this is an existing instance that already has a password set.
-    # "${INS_EXISTING_PASSWORD:-}" uses Bash's default-value syntax — if the
+    # "${INS_EXISTING_PASSWORD:-}" uses Bash's default-value syntax, if the
     # variable is unset, it becomes empty instead of causing an error.
     if [[ -n "${INS_EXISTING_PASSWORD:-}" ]]; then
         # Existing instance: let the user keep or change the password.
@@ -120,7 +120,7 @@ profile_gather_prompts() {
         # Print the generated password so the admin can save it somewhere safe.
         echo -e "${C_BOLD}    Generated admin password: ${INS_ADMIN_PASSWORD}${C_RESET}"
     else
-        # Fresh install — ask for admin password. The "1" means hidden input.
+        # Fresh install, ask for admin password. The "1" means hidden input.
         prompt_and_validate "Admin password" "" validate_generic_password INS_ADMIN_PASSWORD 1
     fi
 
@@ -134,16 +134,16 @@ profile_gather_prompts() {
 validate_ins_max_players() {
     # "local v="$1"" stores the user's input in a local variable called v.
     local v="$1"
-    # "^[0-9]+$" is a regex that matches ONLY digits — checks the input is a number.
+    # "^[0-9]+$" is a regex that matches ONLY digits, checks the input is a number.
     # "|| { echo "..."; return 1; }" means if it's NOT a number, show error and fail.
     [[ "$v" =~ ^[0-9]+$ ]] || { echo "Must be a whole number."; return 1; }
     # "(( v < 2 || v > 32 ))" checks if v is outside the valid range (2-32 players).
-    # "||" means "or" — if either condition is true, the input is invalid.
+    # "||" means "or", if either condition is true, the input is invalid.
     if (( v < 2 || v > 32 )); then
         echo "Must be a whole number between 2 and 32."
         return 1
     fi
-    # "return 0" means "validation passed" — 0 is Bash's success code.
+    # "return 0" means "validation passed", 0 is Bash's success code.
     return 0
 }
 
@@ -161,7 +161,7 @@ profile_build_launch_args() {
 
     # LAUNCH_ARGS is a Bash array of all the arguments passed to the server binary.
     LAUNCH_ARGS=(
-        # The map argument built above — tells the server which map, scenario, etc.
+        # The map argument built above, tells the server which map, scenario, etc.
         "$map_arg"
         # "-log" tells the server to write log output to the console.
         -log
@@ -169,7 +169,7 @@ profile_build_launch_args() {
         "-Port=${SERVER_PORT}"
         # "-QueryPort=27016" sets the query port (base port + 1), used by server browsers.
         "-QueryPort=$(( SERVER_PORT + 1 ))"
-        # "$(( SERVER_PORT + 1 ))" is Bash arithmetic — it adds 1 to the base port.
+        # "$(( SERVER_PORT + 1 ))" is Bash arithmetic, it adds 1 to the base port.
         # "-AdminPassword=secret" sets the password for admin commands in-game.
         "-AdminPassword=${INS_ADMIN_PASSWORD}"
         # "-Hostname=My Sandstorm Server" sets the name shown in the server browser.

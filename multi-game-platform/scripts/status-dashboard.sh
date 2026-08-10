@@ -118,7 +118,7 @@ HOST_UPTIME="$(uptime -p 2>/dev/null || uptime | awk -F'up ' '{print $2}' | awk 
 if [[ "$JSON_MODE" -ne 1 ]]; then # human-readable header (skipped entirely in --json mode)
 echo ""  # print a blank line for visual spacing before the header
 echo -e "${CLR_BOLD}${CLR_CYAN}╔══════════════════════════════════════════════════════════════╗${CLR_RESET}" # top border
-echo -e "${CLR_BOLD}${CLR_CYAN}║           GAME SERVER PLATFORM — STATUS DASHBOARD           ║${CLR_RESET}" # title
+echo -e "${CLR_BOLD}${CLR_CYAN}║           GAME SERVER PLATFORM, STATUS DASHBOARD           ║${CLR_RESET}" # title
 echo -e "${CLR_BOLD}${CLR_CYAN}╚══════════════════════════════════════════════════════════════╝${CLR_RESET}" # bottom border
 echo ""  # blank line after the title box
 

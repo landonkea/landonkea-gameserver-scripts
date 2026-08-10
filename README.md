@@ -18,8 +18,8 @@ remains the primary, full-featured path.
 ## Architecture
 
 ```
-install.sh                          # Entry point — detects which installer to run
-├── lib/common.sh                   # Shared library (54 functions: logging, validation, firewall, monitoring)
+install.sh                          # Entry point, detects which installer to run
+├── lib/common.sh                   # Shared library (54 functions, logging, validation, firewall, monitoring)
 ├── multi-game-platform/
 │   ├── install-game-server.sh      # Core multi-game installer (systemd, cron, backups, on-demand)
 │   ├── profiles/*.profile.sh       # 29 game-specific config files
@@ -39,17 +39,17 @@ install.sh                          # Entry point — detects which installer to
 
 ## Features
 
-- **Interactive & automatic modes** — runs with prompts for humans, or `-y` for scripts/CI
-- **Dry-run mode** — `--dry-run` previews what would happen without making changes
-- **Systemd integration** — each instance gets its own `gameserver@instancename.service`
-- **Automated backups** — per-instance cron jobs with configurable retention
-- **On-demand instances** — servers sleep when idle, wake on player connect (via sleep-listener)
-- **Health monitoring** — cron-based checks with auto-restart on failure
-- **Crash simulation** — `--simulate-crash <instance>` deliberately breaks an instance and proves the auto-restart + Discord-alert loop actually recovers it
-- **Status dashboard** — `status-dashboard.sh` shows all instances at a glance (`--json` for scripting/monitoring)
-- **Discord notifications** — optional alerts for starts, stops, failures
-- **Golden installs** — shared game files downloaded once, symlinked into instances
-- **Per-instance config** — each instance gets its own settings, world data, and logs
+- **Interactive & automatic modes**: runs with prompts for humans, or `-y` for scripts/CI
+- **Dry-run mode**: `--dry-run` previews what would happen without making changes
+- **Systemd integration**: each instance gets its own `gameserver@instancename.service`
+- **Automated backups**: per-instance cron jobs with configurable retention
+- **On-demand instances**: servers sleep when idle, wake on player connect (via sleep-listener)
+- **Health monitoring**: cron-based checks with auto-restart on failure
+- **Crash simulation**: `--simulate-crash <instance>` deliberately breaks an instance and proves the auto-restart + Discord-alert loop actually recovers it
+- **Status dashboard**: `status-dashboard.sh` shows all instances at a glance (`--json` for scripting/monitoring)
+- **Discord notifications**: optional alerts for starts, stops, failures
+- **Golden installs**: shared game files downloaded once, symlinked into instances
+- **Per-instance config**: each instance gets its own settings, world data, and logs
 
 ## Quick Start
 
@@ -194,4 +194,4 @@ restarts the target instance) against a real running server.
 
 ## License
 
-Open source — use freely.
+Open source, use freely.
