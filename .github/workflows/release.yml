@@ -1,0 +1,91 @@
+name: Release
+
+# Runs only when a version tag is pushed -- never on an ordinary commit to
+# main, so this workflow never fires as a side effect of syntax-check.yml
+# or docker-build.yml passing. A tag like v1.4.0 publishes a stable
+# release; a tag like v1.4.0-rc.1 or v1.4.0-beta.2 publishes the exact
+# same way but marked "pre-release" on GitHub, so it never gets picked up
+# as anyone's "latest" release or by tooling that follows the latest tag.
+# See RELEASING.md for the full channel design and how to cut one.
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions:
+  contents: write
+
+jobs:
+  publish-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+        with:
+          # Full history, not just the tagged commit -- needed below to
+          # find the previous tag and list what changed since it.
+          fetch-depth: 0
+
+      - name: Classify this tag as stable or pre-release
+        id: channel
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          # Semver convention this repo follows: a hyphen after the X.Y.Z
+          # core marks a pre-release identifier (v1.4.0-rc.1, v1.4.0-beta.2,
+          # v1.4.0-alpha.1). No hyphen means stable. Anything that matches
+          # neither shape fails loudly here instead of guessing.
+          if [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-[0-9A-Za-z.-]+$ ]]; then
+            echo "is_prerelease=true" >> "$GITHUB_OUTPUT"
+            echo "$TAG classified as pre-release."
+          elif [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "is_prerelease=false" >> "$GITHUB_OUTPUT"
+            echo "$TAG classified as stable."
+          else
+            echo "::error::Tag $TAG doesn't match vX.Y.Z or vX.Y.Z-label.N -- refusing to guess which channel this belongs to"
+            exit 1
+          fi
+
+      - name: Build release notes from git log since the previous tag
+        run: |
+          # Walk tags in commit order (not alphabetically -- v1.10.0 would
+          # otherwise sort before v1.2.0) and find the one immediately
+          # before this one, so the notes cover exactly what's new, not
+          # this project's entire history every time.
+          PREV_TAG="$(git tag --sort=creatordate | grep -B1 -x "${GITHUB_REF_NAME}" | head -n1)"
+
+          {
+            if [ -n "$PREV_TAG" ] && [ "$PREV_TAG" != "${GITHUB_REF_NAME}" ]; then
+              echo "Changes since ${PREV_TAG}:"
+              echo ""
+              git log --pretty=format:"- %s (%h)" "${PREV_TAG}..${GITHUB_REF_NAME}"
+            else
+              echo "First tagged release. Full history:"
+              echo ""
+              git log --pretty=format:"- %s (%h)"
+            fi
+          } > /tmp/release-notes.md
+
+          echo "" >> /tmp/release-notes.md
+          echo "" >> /tmp/release-notes.md
+          if [ "${{ steps.channel.outputs.is_prerelease }}" = "true" ]; then
+            echo "This is a pre-release build (${GITHUB_REF_NAME}). It's for testing ahead of the next stable tag, not recommended for a production host." >> /tmp/release-notes.md
+          else
+            echo "See RELEASING.md for what stable means here, and CONTRIBUTING.md's testing checklist for what has and hasn't been verified against real hardware." >> /tmp/release-notes.md
+          fi
+
+      - name: Create the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Uses the gh CLI already on every GitHub-hosted runner, same as
+          # every other workflow in this repo sticking to first-party
+          # tooling over third-party release actions.
+          PRERELEASE_FLAG=""
+          if [ "${{ steps.channel.outputs.is_prerelease }}" = "true" ]; then
+            PRERELEASE_FLAG="--prerelease"
+          fi
+
+          gh release create "${GITHUB_REF_NAME}" \
+            --title "${GITHUB_REF_NAME}" \
+            --notes-file /tmp/release-notes.md \
+            $PRERELEASE_FLAG

@@ -187,6 +187,16 @@ the rejection paths (no token / wrong token / GET instead of POST / query
 string token) and the success path (a valid token genuinely starts/stops/
 restarts the target instance) against a real running server.
 
+## Releases
+
+Tagged releases (`vX.Y.Z` for stable, `vX.Y.Z-rc.N` for pre-release) are
+published automatically to GitHub Releases by
+[`.github/workflows/release.yml`](.github/workflows/release.yml) when the
+tag is pushed. See [`RELEASING.md`](RELEASING.md) for the full channel
+breakdown and how to cut one. There's no separate download or install step
+this adds, cloning a tag or a release's source archive gets you the exact
+same scripts as cloning `main` at that point in history.
+
 ## Requirements
 
 - Ubuntu 22.04+
