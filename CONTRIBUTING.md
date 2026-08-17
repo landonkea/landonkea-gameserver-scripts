@@ -34,10 +34,13 @@ highest-value things to check on a real disposable VM, roughly in order:
    the most fragile part of this whole platform by nature, and
    `astroneer.profile.sh` in particular is flagged in its own header as
    the least-certain profile here.
-2. **Minecraft's RCON client** (`minecraft.profile.sh`'s `mc_rcon`
-   function, and `teamfortress2.profile.sh`'s equivalent), the wire
-   protocol was verified against a hand-written test server during
-   development, but never against a real Minecraft/Source server.
+2. **The RCON client** (`send_rcon_command`, in `install-game-server.sh`'s
+   `write_common_script()` -- shared by `minecraft.profile.sh`'s `mc_rcon`,
+   `teamfortress2.profile.sh`'s `tf2_rcon`, and `garrysmod.profile.sh`'s
+   `gmod_rcon`, one implementation instead of three separate copies as of
+   this fix), the wire protocol was verified against a hand-written test
+   server during development, but never against a real Minecraft/Source
+   server.
 3. **Any profile's exact config file keys**, every profile's header
    comment states plainly whether its config format is "long-stable,
    high confidence" or "best understanding, may need adjusting." Start

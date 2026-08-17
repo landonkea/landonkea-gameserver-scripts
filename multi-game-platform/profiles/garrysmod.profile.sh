@@ -195,71 +195,14 @@ profile_build_launch_args() {
     fi
 }
 
-# gmod_rcon: a function that sends remote admin commands (RCON) to the running
-# server. It uses Python to implement the Source engine's RCON network protocol.
-# This is the same RCON client as teamfortress2.profile.sh (both use Source 1).
+# gmod_rcon: the actual RCON wire protocol is implemented once, shared by
+# every game that supports it, in send_rcon_command() (see common.sh,
+# written by the platform installer's write_common_script()) -- this is a
+# one-line wrapper supplying Source engine's own port convention: RCON
+# shares the main game port. Same protocol client as teamfortress2.profile.sh
+# (both use Source 1).
 gmod_rcon() {
-    # "local command="$1"" stores the first argument (the RCON command to send).
-    local command="$1"
-    # "python3 -" tells Python to run code passed via stdin (the << 'PYEOF' part).
-    # "$SERVER_PORT" "$GMOD_RCON_PASSWORD" "$command" are passed as command-line
-    # arguments to the Python script (accessed as sys.argv[1], [2], [3]).
-    # "2>/dev/null" hides any Python error messages.
-    python3 - "$SERVER_PORT" "$GMOD_RCON_PASSWORD" "$command" << 'PYEOF' 2>/dev/null
-import socket, struct, sys
-# send_packet: builds a network packet in the Source RCON format and sends it.
-# "sock" is the network connection, "pkt_id" is a unique number for this packet,
-# "pkt_type" says what kind of packet it is (3=auth, 2=command), "body" is the text.
-def send_packet(sock, pkt_id, pkt_type, body):
-    # struct.pack('<ii', pkt_id, pkt_type) converts two integers into raw bytes
-    # in little-endian byte order (the format Source RCON expects).
-    payload = struct.pack('<ii', pkt_id, pkt_type) + body.encode() + b'\x00\x00'
-    # struct.pack('<i', len(payload)) prepends the total packet length as a 4-byte integer.
-    sock.sendall(struct.pack('<i', len(payload)) + payload)
-# read_packet: reads one RCON response packet from the server and parses it.
-def read_packet(sock):
-    # Read the first 4 bytes, they tell us how many more bytes to expect.
-    lb = sock.recv(4)
-    # If we got fewer than 4 bytes, the connection dropped, return empty.
-    if len(lb) < 4: return None, None, ""
-    # Convert those 4 bytes into an integer (the packet length).
-    length = struct.unpack('<i', lb)[0]
-    # Read the rest of the packet, potentially in multiple chunks.
-    data = b''
-    while len(data) < length:
-        c = sock.recv(length - len(data))
-        if not c: break
-        data += c
-    # If what we got is too short to be a valid packet, return empty.
-    if len(data) < 8: return None, None, ""
-    # Unpack the packet ID and packet type from the first 8 bytes.
-    pid, pt = struct.unpack('<ii', data[:8])
-    # Return the packet ID, packet type, and the text body (minus trailing null bytes).
-    return pid, pt, data[8:-2].decode(errors='replace')
-# Get the port, password, and command from the command-line arguments.
-port, password, command = int(sys.argv[1]), sys.argv[2], sys.argv[3]
-try:
-    # Open a TCP connection to the server on localhost (127.0.0.1) at the given port.
-    sock = socket.create_connection(("127.0.0.1", port), timeout=5)
-    # Send an authentication packet (type 3) with the RCON password.
-    send_packet(sock, 1, 3, password)
-    # Read the server's response to see if authentication succeeded.
-    auth_id, _, _ = read_packet(sock)
-    # If auth_id is -1, the password was wrong, exit with error code 1.
-    if auth_id == -1: sys.exit(1)
-    # Send the actual command (type 2) now that we're authenticated.
-    send_packet(sock, 2, 2, command)
-    # Read the server's response to the command.
-    _, _, body = read_packet(sock)
-    # Print the response text to the terminal (stripping leading/trailing whitespace).
-    print(body.strip())
-    # Close the network connection.
-    sock.close()
-# "except Exception" catches any error that happened above (connection refused, etc.)
-except Exception:
-    # Exit with error code 1 to signal failure to the calling script.
-    sys.exit(1)
-PYEOF
+    send_rcon_command "$SERVER_PORT" "$GMOD_RCON_PASSWORD" "$1"
 }
 
 # profile_get_player_count: a function that asks the server "how many players are

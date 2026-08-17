@@ -1262,6 +1262,62 @@ curl_with_retry() {
     log_err "Network request failed after ${max_attempts} attempts: curl $*"
     return 1
 }
+
+# send_rcon_command: speaks the Source-engine RCON wire protocol (also used
+# by Minecraft, whose RCON was modeled on this same protocol) to a running
+# game server, using Python since there's no ready-made RCON client in
+# Ubuntu's standard package library. Previously implemented three times,
+# once each inside minecraft.profile.sh, teamfortress2.profile.sh, and
+# garrysmod.profile.sh -- byte-for-byte identical protocol logic in all
+# three, just aimed at a different port. That port math (Source engine
+# shares the main game port; Minecraft's RCON defaults to game port + 1)
+# now lives in each profile's own one-line wrapper, not here.
+# Args: $1 = RCON port, $2 = RCON password, $3 = command to send.
+# Prints the server's response text on success; prints nothing and returns
+# 1 on any failure (bad password, connection refused, timeout, etc).
+send_rcon_command() {
+    local rcon_port="$1"
+    local rcon_password="$2"
+    local command="$3"
+    python3 - "$rcon_port" "$rcon_password" "$command" << 'PYEOF' 2>/dev/null
+import socket, struct, sys
+
+def send_packet(sock, pkt_id, pkt_type, body):
+    payload = struct.pack('<ii', pkt_id, pkt_type) + body.encode() + b'\x00\x00'
+    sock.sendall(struct.pack('<i', len(payload)) + payload)
+
+def read_packet(sock):
+    length_bytes = sock.recv(4)
+    if len(length_bytes) < 4:
+        return None, None, ""
+    length = struct.unpack('<i', length_bytes)[0]
+    data = b''
+    while len(data) < length:
+        chunk = sock.recv(length - len(data))
+        if not chunk:
+            break
+        data += chunk
+    if len(data) < 8:
+        return None, None, ""
+    pkt_id, pkt_type = struct.unpack('<ii', data[:8])
+    body = data[8:-2].decode(errors='replace')
+    return pkt_id, pkt_type, body
+
+port, password, command = int(sys.argv[1]), sys.argv[2], sys.argv[3]
+try:
+    sock = socket.create_connection(("127.0.0.1", port), timeout=5)
+    send_packet(sock, 1, 3, password)
+    auth_id, _, _ = read_packet(sock)
+    if auth_id == -1:
+        sys.exit(1)
+    send_packet(sock, 2, 2, command)
+    _, _, body = read_packet(sock)
+    print(body.strip())
+    sock.close()
+except Exception:
+    sys.exit(1)
+PYEOF
+}
 EOF
     chmod 644 "${SCRIPTS_DIR}/common.sh"
     chown "$GS_USER:$GS_GROUP" "${SCRIPTS_DIR}/common.sh"

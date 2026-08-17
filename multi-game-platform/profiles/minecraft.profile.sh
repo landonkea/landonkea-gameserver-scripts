@@ -323,56 +323,17 @@ CFG
 # administrators, completely separate from the normal player connection.
 # Through it, you can send the exact same commands you'd type in-game
 # (like "list" to see who's online, or "save-all" to force a save) and get
-# back whatever text response the server would normally show. There's no
-# ready-made command-line tool for this included with Ubuntu, and the
-# ones that DO exist aren't part of Ubuntu's standard software library
-# (apt), so rather than depending on a third, less-common download source,
-# this project speaks the RCON network protocol directly, using Python
-# (which IS already included with Ubuntu).
+# back whatever text response the server would normally show.
 #
-# The weird-looking indented block between "<< 'PYEOF'" and "PYEOF" is a
-# Python program, not Bash -- Bash is handing it, as plain text, straight
-# to the "python3" program to run.
+# The actual RCON wire protocol is implemented once, shared by every game
+# that supports it, in send_rcon_command() (see common.sh, written by the
+# platform installer's write_common_script()) -- this is a one-line
+# wrapper supplying Minecraft's own port convention: its RCON port
+# defaults to the main game port + 1, unlike Source-engine games (see
+# teamfortress2.profile.sh / garrysmod.profile.sh), which share the game
+# port for RCON.
 mc_rcon() {
-    local command="$1"
-    python3 - "$SERVER_PORT" "$MC_RCON_PASSWORD" "$command" << 'PYEOF' 2>/dev/null
-import socket, struct, sys
-
-def send_packet(sock, pkt_id, pkt_type, body):
-    payload = struct.pack('<ii', pkt_id, pkt_type) + body.encode() + b'\x00\x00'
-    sock.sendall(struct.pack('<i', len(payload)) + payload)
-
-def read_packet(sock):
-    length_bytes = sock.recv(4)
-    if len(length_bytes) < 4:
-        return None, None, ""
-    length = struct.unpack('<i', length_bytes)[0]
-    data = b''
-    while len(data) < length:
-        chunk = sock.recv(length - len(data))
-        if not chunk:
-            break
-        data += chunk
-    if len(data) < 8:
-        return None, None, ""
-    pkt_id, pkt_type = struct.unpack('<ii', data[:8])
-    body = data[8:-2].decode(errors='replace')
-    return pkt_id, pkt_type, body
-
-port, password, command = int(sys.argv[1]) + 1, sys.argv[2], sys.argv[3]
-try:
-    sock = socket.create_connection(("127.0.0.1", port), timeout=5)
-    send_packet(sock, 1, 3, password)
-    auth_id, _, _ = read_packet(sock)
-    if auth_id == -1:
-        sys.exit(1)
-    send_packet(sock, 2, 2, command)
-    _, _, body = read_packet(sock)
-    print(body.strip())
-    sock.close()
-except Exception:
-    sys.exit(1)
-PYEOF
+    send_rcon_command "$((SERVER_PORT + 1))" "$MC_RCON_PASSWORD" "$1"
 }
 
 # profile_get_player_count: this is an OPTIONAL function -- most profiles

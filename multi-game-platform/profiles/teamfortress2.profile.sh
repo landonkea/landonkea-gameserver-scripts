@@ -187,55 +187,14 @@ profile_build_launch_args() {
     fi
 }
 
-# tf2_rcon: implements the exact same RCON network protocol explained in
-# full detail inside minecraft.profile.sh's mc_rcon function -- Minecraft's
-# RCON was modeled on this very protocol, so the same approach works for
-# both games, just aimed at a different port here (Source engine's RCON
-# shares the main game port, rather than using a separate one).
+# tf2_rcon: the actual RCON wire protocol is implemented once, shared by
+# every game that supports it, in send_rcon_command() (see common.sh,
+# written by the platform installer's write_common_script()) -- this is a
+# one-line wrapper supplying Source engine's own port convention: RCON
+# shares the main game port (unlike Minecraft, see minecraft.profile.sh's
+# mc_rcon, which defaults to game port + 1).
 tf2_rcon() {
-    # local: stores the command to send into a short variable
-    local command="$1"
-    # python3 - means "run this Python program, treating the rest of the
-    # line as arguments (sys.argv)." The heredoc between << 'PYEOF' and
-    # PYEOF is the actual Python code, passed as plain text to python3.
-    python3 - "$SERVER_PORT" "$TF2_RCON_PASSWORD" "$command" << 'PYEOF' 2>/dev/null
-import socket, struct, sys
-
-def send_packet(sock, pkt_id, pkt_type, body):
-    payload = struct.pack('<ii', pkt_id, pkt_type) + body.encode() + b'\x00\x00'
-    sock.sendall(struct.pack('<i', len(payload)) + payload)
-
-def read_packet(sock):
-    length_bytes = sock.recv(4)
-    if len(length_bytes) < 4:
-        return None, None, ""
-    length = struct.unpack('<i', length_bytes)[0]
-    data = b''
-    while len(data) < length:
-        chunk = sock.recv(length - len(data))
-        if not chunk:
-            break
-        data += chunk
-    if len(data) < 8:
-        return None, None, ""
-    pkt_id, pkt_type = struct.unpack('<ii', data[:8])
-    body = data[8:-2].decode(errors='replace')
-    return pkt_id, pkt_type, body
-
-port, password, command = int(sys.argv[1]), sys.argv[2], sys.argv[3]
-try:
-    sock = socket.create_connection(("127.0.0.1", port), timeout=5)
-    send_packet(sock, 1, 3, password)
-    auth_id, _, _ = read_packet(sock)
-    if auth_id == -1:
-        sys.exit(1)
-    send_packet(sock, 2, 2, command)
-    _, _, body = read_packet(sock)
-    print(body.strip())
-    sock.close()
-except Exception:
-    sys.exit(1)
-PYEOF
+    send_rcon_command "$SERVER_PORT" "$TF2_RCON_PASSWORD" "$1"
 }
 
 # profile_get_player_count: Source engine's own "status" console command
